@@ -11,7 +11,6 @@ from .enums import (
     ApprovalStatus,
     GoalCategory,
     GoalStatus,
-    MeetingStatus,
     NoteKind,
     ProposalStatus,
     ResponsibilityArea,
@@ -24,7 +23,6 @@ from .enums import (
 from .errors import DomainRuleError, InvalidTransitionError
 from .goal import Goal, GoalUpdate
 from .library import CHUNK_MAX_LENGTH, Chunk, EvidenceLevel, KnowledgeSource, SourceKind, SourceLicense
-from .meeting import ProposedTask, StaffMeeting, Task
 from .schedule import (
     ACADEMY_TIMEZONE,
     AttendanceRecord,
@@ -37,6 +35,7 @@ from .schedule import (
 )
 from .staff import StaffMember
 from .talk import PersonalTalk, TalkProposal, TraineeNote
+from .task import Task
 from .trainee import PersonalFile, Trainee
 
 __all__ = [
@@ -67,14 +66,11 @@ __all__ = [
     "GoalUpdate",
     "Group",
     "InvalidTransitionError",
-    "MeetingStatus",
     "NoteKind",
     "ProposalStatus",
-    "ProposedTask",
     "PersonalFile",
     "PersonalTalk",
     "ResponsibilityArea",
-    "StaffMeeting",
     "StaffMember",
     "StaffRole",
     "TalkProposal",

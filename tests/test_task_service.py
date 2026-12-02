@@ -6,7 +6,7 @@ from datetime import date, timedelta
 import pytest
 from fakes import World
 
-from pacer.domain import DomainRuleError, Task, TaskStatus
+from pacer.domain import DomainRuleError, InvalidTransitionError, Task, TaskStatus
 from pacer.services import NotFoundError, PermissionDeniedError, RuleViolationError, TaskService
 
 TODAY = date(2026, 10, 27)
@@ -31,12 +31,7 @@ def write(service, actor, text="לדבר עם החניכה על הריצה", **k
 
 def test_a_counselor_writes_a_task_for_themselves(world, service):
     task = write(service, world.noa, due_date=TODAY + timedelta(days=2))
-    assert (task.owner_id, task.created_by_id, task.status, task.written_by_hand) == (
-        world.noa.id,
-        world.noa.id,
-        TaskStatus.OPEN,
-        True,
-    )
+    assert (task.owner_id, task.created_by_id, task.status) == (world.noa.id, world.noa.id, TaskStatus.OPEN)
 
 
 def test_the_manager_writes_a_task_for_anyone(world, service):
@@ -132,10 +127,29 @@ def test_a_task_the_manager_gave_is_not_deleted_by_its_owner(world, service):
     service.delete(world.manager, task.key)
 
 
-def test_a_task_from_a_staff_meeting_is_never_deleted_only_done(world, service):
-    task = world.tasks.add(Task(description="להכין את הטיול", owner_id=world.noa.id, created_by_id=world.manager.id, source_meeting_id=1))
-    with pytest.raises(RuleViolationError, match="mark it done"):
-        service.delete(world.manager, task.key)
+# --- seeing and completing -----------------------------------------------------------------------
+
+
+def test_each_staff_member_sees_their_own_tasks_and_completes_them(world, service):
+    task = write(service, world.manager, owner_id=world.omer.id)
+
+    assert [t.id for t in service.my_tasks(world.omer)] == [task.id]
+    assert service.my_tasks(world.noa) == []
+    assert service.complete(world.omer, task.key).status is TaskStatus.DONE
+
+
+def test_the_manager_completes_anyones_task_and_a_task_is_completed_once(world, service):
+    task = write(service, world.manager, owner_id=world.omer.id)
+    assert service.complete(world.manager, task.key).status is TaskStatus.DONE
+    with pytest.raises(InvalidTransitionError):
+        service.complete(world.omer, task.key)
+
+
+def test_only_the_manager_sees_everyones_tasks(world, service):
+    write(service, world.noa)
+    with pytest.raises(PermissionDeniedError):
+        service.all_tasks(world.dana)
+    assert len(service.all_tasks(world.manager)) == 1
 
 
 # --- the order -----------------------------------------------------------------------------------

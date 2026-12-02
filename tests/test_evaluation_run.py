@@ -135,7 +135,7 @@ def test_a_run_moves_only_the_evaluated_tasks_and_keeps_the_judge(models):
     assert router.route(AITask.ANSWER_FROM_LIBRARY).model == "local-small"
     assert router.route(AITask.SUMMARIZE_TALK).model == "local-small"
     assert router.route(AITask.JUDGE).model == "claude-sonnet"  # the same judge in every run
-    assert router.route(AITask.EXTRACT_MEETING).model == "claude-haiku"
+    assert router.route(AITask.CONNECTION_CHECK).model == "claude-haiku"
     with pytest.raises(RoutingError):
         router_for("gpt-unknown", models=models)
 

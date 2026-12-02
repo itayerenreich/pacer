@@ -62,12 +62,12 @@ def test_the_production_router_builds():
 
 def test_the_tables_cannot_be_changed_at_runtime():
     with pytest.raises(TypeError):
-        ROUTES[AITask.EXTRACT_MEETING] = Route("claude-haiku", PUBLIC)  # type: ignore[index]
+        ROUTES[AITask.SUMMARIZE_TALK] = Route("claude-haiku", PUBLIC)  # type: ignore[index]
 
 
-def test_meeting_extraction_is_anonymized_on_haiku():
+def test_talk_summaries_are_anonymized_on_haiku():
     """The decisions of 2026-10-14, as executable facts."""
-    assert ROUTES[AITask.EXTRACT_MEETING] == Route("claude-haiku", ANONYMIZED, max_tokens=4000)
+    assert ROUTES[AITask.SUMMARIZE_TALK] == Route("claude-haiku", ANONYMIZED, max_tokens=4000)
 
 
 # --- the privacy rule -------------------------------------------------------------------
@@ -135,7 +135,7 @@ def test_one_client_per_model_reused_across_tasks():
         return FakeLLMClient(runs_locally=False)
 
     router = Router(routes_all_to("cloud"), models(cloud=ModelSpec(runs_locally=False, make_client=make)))
-    assert router.client_for(AITask.EXTRACT_MEETING) is router.client_for(AITask.SUMMARIZE_TALK)
+    assert router.client_for(AITask.ANSWER_FROM_LIBRARY) is router.client_for(AITask.SUMMARIZE_TALK)
     assert len(built) == 1
 
 

@@ -4,9 +4,11 @@ notes for the trainee's long-term memory. The counselor decides on each one.
     RECORDED ──summarize──> SUMMARIZED ──(the counselor decides on every proposal)──> REVIEWED
               anonymize, Claude, validate
 
-The same three rules as the meeting pipeline (see meeting_pipeline.py):
-1. No model call inside a database transaction: short read -> model -> short write, and the write
-   locks the talk and checks its status again.
+Three rules shape this module:
+1. No model call inside a database transaction. A model takes seconds, and a transaction held open
+   that long would keep a connection and locks busy for everyone else. So: short read -> model ->
+   short write, and the write locks the talk and checks its status again: if another request
+   summarized the same talk meanwhile, this answer is discarded instead of saved twice.
 2. Only anonymized text reaches the cloud, and not all of it. First, every sentence of the notes
    that touches health or a diagnosis is REMOVED, here, on this computer (decision 2026-10-18:
    data minimization; the counselor's own notes keep it, in the local database). Then the whole

@@ -1,8 +1,8 @@
 """Every repository over one session: a unit of work that hands out repositories.
 
     with repositories(engine) as repos:
-        meeting = repos.meetings.get(7)
-        repos.proposals.add(...)
+        talk = repos.talks.get(7)
+        repos.talk_proposals.add(...)
     # committed here (or rolled back, if the block raised)
 
 Services get the few repositories they need in their constructor. Code that has to open and
@@ -31,10 +31,8 @@ from .interfaces import (
     GoalUpdateRepo,
     GroupRepo,
     KnowledgeSourceRepo,
-    MeetingRepo,
     PersonalFileRepo,
     PersonalTalkRepo,
-    ProposedTaskRepo,
     ScheduledSessionRepo,
     ScheduleSlotRepo,
     StaffRepo,
@@ -44,10 +42,10 @@ from .interfaces import (
     TraineeRepo,
 )
 from .library import ChunkRepository, KnowledgeSourceRepository
-from .meeting import MeetingRepository, ProposedTaskRepository, TaskRepository
 from .schedule import AttendanceRepository, ScheduledSessionRepository, ScheduleSlotRepository
 from .staff import StaffRepository
 from .talk import PersonalTalkRepository, TalkProposalRepository, TraineeNoteRepository
+from .task import TaskRepository
 from .trainee import PersonalFileRepository, TraineeRepository
 
 
@@ -63,8 +61,6 @@ class Repos:
     goals: GoalRepo
     goal_updates: GoalUpdateRepo
     approvals: ApprovalRequestRepo
-    meetings: MeetingRepo
-    proposals: ProposedTaskRepo
     tasks: TaskRepo
     talks: PersonalTalkRepo
     talk_proposals: TalkProposalRepo
@@ -86,8 +82,6 @@ class Repos:
             goals=GoalRepository(session),
             goal_updates=GoalUpdateRepository(session),
             approvals=ApprovalRequestRepository(session),
-            meetings=MeetingRepository(session),
-            proposals=ProposedTaskRepository(session),
             tasks=TaskRepository(session),
             talks=PersonalTalkRepository(session),
             talk_proposals=TalkProposalRepository(session),

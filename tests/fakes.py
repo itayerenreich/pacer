@@ -29,10 +29,8 @@ from pacer.domain import (
     PersonalFile,
     PersonalTalk,
     ProposalStatus,
-    ProposedTask,
     ScheduledSession,
     ScheduleSlot,
-    StaffMeeting,
     StaffMember,
     StaffRole,
     TalkProposal,
@@ -135,25 +133,6 @@ class FakeApprovalRequestRepo(_Store[ApprovalRequest]):
         return bool(
             self.where(kind=kind, trainee_id=trainee_id, requested_by_id=requested_by_id, status=status)
         )
-
-
-class FakeMeetingRepo(_Store[StaffMeeting]):
-    def lock(self, meeting_id: int) -> StaffMeeting | None:
-        return self.get(meeting_id)  # one thread, no other transactions: nothing to wait for
-
-    def list_all(self) -> list[StaffMeeting]:
-        return sorted(self.where(), key=lambda m: m.held_on, reverse=True)
-
-
-class FakeProposedTaskRepo(_Store[ProposedTask]):
-    def lock(self, proposal_id: int) -> ProposedTask | None:
-        return self.get(proposal_id)
-
-    def list_by_meeting(self, meeting_id: int) -> list[ProposedTask]:
-        return self.where(meeting_id=meeting_id)
-
-    def count_open(self, meeting_id: int) -> int:
-        return len(self.where(meeting_id=meeting_id, status=ProposalStatus.PROPOSED))
 
 
 class FakeTaskRepo(_Store[Task]):
@@ -428,8 +407,6 @@ def empty_repos() -> Repos:
         goals=FakeGoalRepo(),
         goal_updates=FakeGoalUpdateRepo(),
         approvals=FakeApprovalRequestRepo(),
-        meetings=FakeMeetingRepo(),
-        proposals=FakeProposedTaskRepo(),
         tasks=FakeTaskRepo(),
         talks=FakeTalkRepo(talk_proposals),
         talk_proposals=talk_proposals,
@@ -458,8 +435,6 @@ class World:
     goals: FakeGoalRepo = field(default_factory=FakeGoalRepo)
     goal_updates: FakeGoalUpdateRepo = field(default_factory=FakeGoalUpdateRepo)
     approvals: FakeApprovalRequestRepo = field(default_factory=FakeApprovalRequestRepo)
-    meetings: FakeMeetingRepo = field(default_factory=FakeMeetingRepo)
-    proposals: FakeProposedTaskRepo = field(default_factory=FakeProposedTaskRepo)
     tasks: FakeTaskRepo = field(default_factory=FakeTaskRepo)
     talks: FakeTalkRepo = field(default_factory=FakeTalkRepo)
     talk_proposals: FakeTalkProposalRepo = field(default_factory=FakeTalkProposalRepo)

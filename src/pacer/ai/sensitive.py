@@ -1,8 +1,8 @@
 """Health and diagnoses: found in code, and kept away from the cloud and from long-term memory.
 
 Two uses, one list:
-* remove_sensitive_sentences() drops such sentences from a counselor's notes and from a meeting
-  transcript BEFORE anything is sent (decision 2026-10-18: data minimization). What the model
+* remove_sensitive_sentences() drops such sentences from a counselor's notes BEFORE anything is
+  sent (decision 2026-10-18: data minimization). What the model
   never receives, it can never repeat, summarize or propose to remember.
 * is_sensitive() also checks the model's answer, so a note or a progress reason about health is
   never kept (the prompt says so; this is the second line of defense, in code).

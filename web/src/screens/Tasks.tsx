@@ -71,7 +71,7 @@ export function Tasks({ academy }: { academy: Academy }) {
       <header>
         <h1>משימות</h1>
         <p className="quiet">
-          משימות שכתבת, ומשימות שהגיעו מישיבות צוות. הקרוב ביותר למעלה.
+          משימות שכתבת, ומשימות שנכתבו עבורך. הקרוב ביותר למעלה.
           {manager ? " אפשר לכתוב משימה לכל איש צוות." : ""}
         </p>
       </header>
@@ -221,15 +221,13 @@ function TaskRow({ task, academy, staff, showOwner, now, act }: RowProps) {
   const [confirming, setConfirming] = useState(false);
   const done = task.status === "done";
   const trainee = task.trainee_id === null ? null : academy.trainees.get(task.trainee_id);
-  const canDelete =
-    task.source_meeting_id === null && (task.created_by_id === academy.me.id || academy.me.role === "manager");
+  const canDelete = task.created_by_id === academy.me.id || academy.me.role === "manager";
 
   const meta: string[] = [];
   if (task.due_date && !done) meta.push(deadlineLabel(task.due_date, now));
   if (trainee) meta.push(`על ${trainee.first_name} ${trainee.last_name}`);
   if (showOwner) meta.push(staff.get(task.owner_id)?.full_name ?? `איש צוות ${task.owner_id}`);
-  if (task.source_meeting_id !== null) meta.push("מישיבת צוות");
-  else if (task.created_by_id !== task.owner_id) meta.push(`נכתבה על ידי ${staff.get(task.created_by_id)?.full_name ?? "המנהל/ת"}`);
+  if (task.created_by_id !== task.owner_id) meta.push(`נכתבה על ידי ${staff.get(task.created_by_id)?.full_name ?? "המנהל/ת"}`);
 
   return (
     <li className={done ? "task done" : "task"}>

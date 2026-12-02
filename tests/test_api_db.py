@@ -102,3 +102,18 @@ def test_a_failed_commit_is_never_reported_as_success(client, engine, academy):
     with unit_of_work(engine) as session:
         assert GoalRepository(session).get(goal_id).progress == 0
         assert GoalUpdateRepository(session).list_by_goal(goal_id) == []
+
+
+def test_a_task_from_written_to_done_in_postgresql(client, academy):
+    """The tasks table and its repository against a real database: write, list, complete, delete."""
+    manager, noa = {"X-Staff-Id": str(academy["manager_id"])}, {"X-Staff-Id": str(academy["noa_id"])}
+    trainee_id = academy["trainee"].id
+    body = {"description": "לתאם הסעה לטיול", "owner_id": academy["noa_id"], "trainee_id": trainee_id}
+
+    task_id = client.post("/tasks", json=body, headers=manager).json()["id"]
+    assert [t["id"] for t in client.get("/tasks/mine", headers=noa).json()] == [task_id]
+    assert [t["id"] for t in client.get(f"/trainees/{trainee_id}/tasks", headers=noa).json()] == [task_id]
+    assert client.post(f"/tasks/{task_id}/complete", headers=noa).json()["status"] == "done"
+    assert client.post(f"/tasks/{task_id}/complete", headers=noa).status_code == 409  # only once
+    assert client.delete(f"/tasks/{task_id}", headers=manager).status_code == 204
+    assert client.get("/tasks", headers=manager).json() == []

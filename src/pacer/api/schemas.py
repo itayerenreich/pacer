@@ -20,7 +20,6 @@ from pacer.ai.agent import AgentOutcome, AgentResult
 from pacer.ai.answer import AskResult, Coverage
 from pacer.ai.coach import CoachOutcome, CoachResult, InvolveRole
 from pacer.ai.issues import Issue, IssueCode
-from pacer.ai.meeting_pipeline import ExtractionResult
 from pacer.ai.safety import Referral
 from pacer.ai.sensitive import is_sensitive
 from pacer.ai.talk_pipeline import TalkResult
@@ -32,10 +31,8 @@ from pacer.domain import (
     GoalCategory,
     NoteKind,
     PersonalTalk,
-    ProposedTask,
     ScheduledSession,
     ScheduleSlot,
-    StaffMeeting,
     TalkProposal,
     Task,
     Trainee,
@@ -87,18 +84,6 @@ class ApprovalCreate(_Body):
 
 class Decision(_Body):
     note: Annotated[str | None, ApprovalRequest.model_fields["decision_note"]]
-
-
-class MeetingCreate(_Body):
-    title: Annotated[str, StaffMeeting.model_fields["title"]]
-    held_on: date
-    participant_ids: list[int] = Field(min_length=1, description="Staff members who took part")
-    transcript: str = Field(
-        min_length=20,
-        max_length=100_000,
-        description="The meeting as text: typed notes, or a transcript made elsewhere. Stays on this server; "
-        "only an anonymized version reaches the model.",
-    )
 
 
 class TalkCreate(_Body):
@@ -185,40 +170,14 @@ class AskOut(BaseModel):
         )
 
 
-class ProcessResult(BaseModel):
-    """What the meeting pipeline did: the proposals to review, and what validation changed."""
-
-    meeting: StaffMeeting
-    proposals: list[ProposedTask]
-    issues: list[IssueOut] = Field(description="What validation corrected in the model's answer. Check these")
-    prompt: str = Field(description="The exact prompt version used, e.g. meeting_extract@v3")
-    attempts: int = Field(description="1, or 2 if the model had to correct its first answer")
-    cost_usd: float | None
-    removed_sentences: int = Field(
-        description="Sentences about health that were removed before sending; the transcript still has them"
-    )
-
-    @classmethod
-    def of(cls, result: ExtractionResult) -> "ProcessResult":
-        return cls(
-            meeting=result.meeting,
-            proposals=result.proposals,
-            issues=[IssueOut.of(i) for i in result.issues],
-            prompt=result.prompt_ref,
-            attempts=result.attempts,
-            cost_usd=result.cost_usd,
-            removed_sentences=result.removed_sentences,
-        )
-
-
 class SummarizeResult(BaseModel):
     """What the talk pipeline did: the proposals for the counselor, and what validation changed."""
 
     talk: PersonalTalk
     proposals: list[TalkProposal]
     issues: list[IssueOut] = Field(description="What validation corrected or dropped. Check these")
-    prompt: str
-    attempts: int
+    prompt: str = Field(description="The exact prompt version used, e.g. talk_summary@v2")
+    attempts: int = Field(description="1, or 2 if the model had to correct its first answer")
     cost_usd: float | None
     removed_sentences: int = Field(
         description="Sentences about health that were removed before sending; your notes still have them"

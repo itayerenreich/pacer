@@ -202,7 +202,7 @@ class TalkService:
     def _decidable(self, actor: StaffMember, proposal_id: int) -> tuple[TalkProposal, PersonalTalk]:
         """The proposal, still open, with its talk LOCKED for the rest of this transaction.
 
-        Talk first, then proposal, the same order everywhere (as in MeetingService): decisions on
+        Talk first, then proposal, the same order everywhere: decisions on
         one talk run one after the other, so a double click cannot add a second note or a second
         GoalUpdate, and deciding the last two proposals at once still closes the talk.
         """

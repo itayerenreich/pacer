@@ -32,7 +32,6 @@ from pacer.ai.agent import Agent
 from pacer.ai.answer import LibraryAnswerer
 from pacer.ai.coach import Coach
 from pacer.ai.embeddings import DEFAULT_EMBEDDING_MODEL, Embedder, ollama_embedder
-from pacer.ai.meeting_pipeline import MeetingPipeline
 from pacer.ai.routing import Router, get_router
 from pacer.ai.talk_pipeline import TalkPipeline
 from pacer.ai.tools import AgentTools
@@ -45,10 +44,8 @@ from pacer.repositories import (
     GoalRepository,
     GoalUpdateRepository,
     GroupRepository,
-    MeetingRepository,
     PersonalFileRepository,
     PersonalTalkRepository,
-    ProposedTaskRepository,
     ScheduledSessionRepository,
     ScheduleSlotRepository,
     StaffRepository,
@@ -68,10 +65,8 @@ from pacer.repositories.interfaces import (
     GoalRepo,
     GoalUpdateRepo,
     GroupRepo,
-    MeetingRepo,
     PersonalFileRepo,
     PersonalTalkRepo,
-    ProposedTaskRepo,
     ScheduledSessionRepo,
     ScheduleSlotRepo,
     StaffRepo,
@@ -84,7 +79,6 @@ from pacer.services import (
     ApprovalService,
     AttendanceService,
     GoalService,
-    MeetingService,
     ScheduleService,
     TalkService,
     TaskService,
@@ -139,14 +133,6 @@ def get_goal_update_repository(session: SessionDep) -> GoalUpdateRepo:
 
 def get_approval_repository(session: SessionDep) -> ApprovalRequestRepo:
     return ApprovalRequestRepository(session)
-
-
-def get_meeting_repository(session: SessionDep) -> MeetingRepo:
-    return MeetingRepository(session)
-
-
-def get_proposal_repository(session: SessionDep) -> ProposedTaskRepo:
-    return ProposedTaskRepository(session)
 
 
 def get_task_repository(session: SessionDep) -> TaskRepo:
@@ -245,15 +231,6 @@ TraineeServiceDep = Annotated[TraineeService, Depends(get_trainee_service)]
 ApprovalServiceDep = Annotated[ApprovalService, Depends(get_approval_service)]
 
 
-def get_meeting_service(
-    meetings: Annotated[MeetingRepo, Depends(get_meeting_repository)],
-    proposals: Annotated[ProposedTaskRepo, Depends(get_proposal_repository)],
-    tasks: Annotated[TaskRepo, Depends(get_task_repository)],
-    staff: Annotated[StaffRepo, Depends(get_staff_repository)],
-) -> MeetingService:
-    return MeetingService(meetings, proposals, tasks, staff)
-
-
 def get_task_service(
     tasks: Annotated[TaskRepo, Depends(get_task_repository)],
     staff: Annotated[StaffRepo, Depends(get_staff_repository)],
@@ -263,7 +240,6 @@ def get_task_service(
     return TaskService(tasks, staff, trainees, groups)
 
 
-MeetingServiceDep = Annotated[MeetingService, Depends(get_meeting_service)]
 TaskServiceDep = Annotated[TaskService, Depends(get_task_service)]
 
 
@@ -335,16 +311,6 @@ TodayDep = Annotated[date, Depends(get_today)]
 
 def get_ai_router() -> Router:
     return get_router()
-
-
-def get_meeting_pipeline(
-    uow: UnitOfWorkDep,
-    router: Annotated[Router, Depends(get_ai_router)],
-) -> MeetingPipeline:
-    return MeetingPipeline(uow, router)
-
-
-MeetingPipelineDep = Annotated[MeetingPipeline, Depends(get_meeting_pipeline)]
 
 
 def get_talk_pipeline(
