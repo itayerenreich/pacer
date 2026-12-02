@@ -10,7 +10,6 @@ May import from: domain, services, and repository interfaces (Protocols). Must n
     structured.py  complete_structured(): JSON that matches a Pydantic model, validated, one correction
     checks.py      the small schema and text used by the connection checks
     anonymization.py  names -> tokens before any cloud model, and back; AnonymizedText
-    meeting_pipeline.py  staff meeting: text -> anonymize -> extract -> validate -> proposals
     talk_pipeline.py     personal talk: anonymize -> summarize -> validate -> progress and note proposals
     issues.py            what content validation corrected, reported with the proposals
     sensitive.py         health and diagnoses: removed before sending, never kept in memory

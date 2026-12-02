@@ -1,11 +1,10 @@
-"""Tasks: from a staff meeting, or written by hand (2026-10-27), each with an optional deadline and
-an optional trainee it is about.
+"""Tasks, written by hand (2026-10-27), each with an optional deadline and an optional trainee it
+is about.
 
 Who may do what (decision 2026-10-27):
     Staff member  sees, writes and completes their OWN tasks, and changes their deadline.
     Manager       all of that for anyone: writes a task for any staff member, sees everyone's.
-    Deleting      only a task written by hand, by whoever wrote it (or the manager). A task from a
-                  meeting was decided by the manager, and that decision stays on record.
+    Deleting      by whoever wrote the task (or the manager).
 
 A task about a trainee: the writer must see the trainee (404 otherwise), and so must the owner (409:
 a task about someone you cannot open is a task you cannot do). In a trainee's profile, each staff
@@ -100,8 +99,6 @@ class TaskService:
 
     def delete(self, actor: StaffMember, task_id: int) -> None:
         task = self._visible(actor, task_id)
-        if not task.written_by_hand:
-            raise RuleViolationError(f"Task {task_id} came from a staff meeting: mark it done instead of deleting it")
         if task.created_by_id != actor.key and not is_manager(actor):
             require(False, "delete a task someone else wrote")
         self._tasks.delete(task_id)

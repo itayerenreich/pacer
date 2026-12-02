@@ -21,7 +21,7 @@ Hebrew makes this harder than it looks:
   still masked, but with a neutral [NAME_n] token that turns back into the WORD, not into a
   person: otherwise "שלחתי אותו כבר" came back from the model as "שלחתי אותו כיעל בר", a
   sentence wrongly tied to a real trainee (decision 2026-10-15). The exception is context: when
-  exactly one person in it (a meeting's participants, a talk's trainee and counselor) has that
+  exactly one person in it (a talk's trainee and counselor) has that
   name, the word is that person. A full name ("יעל בר") is always the person.
 * A first name alone may fit two people (two trainees named יעל). Full names are resolved to
   the right person; an ambiguous first name gets a neutral token ([NAME_1]) that points to no
@@ -233,7 +233,7 @@ class Anonymizer:
         written: dict[str, list[str]] | None = None,
     ) -> AnonymizedText:
         """known:  people the model is told about by token even if the text never names them
-                   (e.g. the participants of a meeting), so their tokens in the answer map back.
+                   (e.g. the counselor of a talk), so their tokens in the answer map back.
         prefer: who the text is about. When a name fits several people and exactly one of them
                 is preferred, it is that one (in a talk with Yael Mizrahi, "יעל" is her, not the
                 other Yael). Otherwise an ambiguous name still gets a neutral [NAME_n] token.

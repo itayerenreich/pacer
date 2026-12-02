@@ -90,7 +90,6 @@ export interface Task {
   due_date: string | null;
   status: "open" | "done";
   created_by_id: number;
-  source_meeting_id: number | null;
   trainee_id: number | null;
   completed_at: string | null;
 }

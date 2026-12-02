@@ -25,8 +25,8 @@ class Entity(BaseModel):
 
 def present[T](value: T | None, what: str) -> T:
     """A field that is optional in general, but that this object's own rules guarantee here
-    (e.g. a progress proposal always has a goal_id; an anonymized meeting always has its
-    transcript). Says so to the type checker, and fails loudly if the rule was ever broken."""
+    (e.g. a progress proposal always has a goal_id; a summarized talk always has its
+    anonymized notes). Says so to the type checker, and fails loudly if the rule was ever broken."""
     if value is None:
         raise DomainRuleError(f"Expected {what}, but it is missing")
     return value

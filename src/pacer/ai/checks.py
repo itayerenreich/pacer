@@ -1,6 +1,6 @@
 """Small schemas used by the connection checks (python -m pacer.ai.check) and the live tests.
 
-Real schemas (MeetingExtraction, TalkSummary) live next to the pipelines that use them.
+Real schemas (TalkExtraction, LibraryAnswer...) live next to the pipelines that use them.
 """
 
 from typing import Literal

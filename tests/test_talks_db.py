@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fake_llm import FakeLLMClient, fake_router
 from fastapi.testclient import TestClient
-from test_meeting_pipeline_db import idle_in_transaction
+from sqlalchemy import text
 from test_talk_pipeline import reply
 
 from pacer.api.app import create_app
@@ -26,6 +26,17 @@ def academy(engine):
     with repositories(engine) as repos:
         build_academy(repos, schedule=False)
     return engine
+
+
+def idle_in_transaction(engine) -> int:
+    """Connections to the test database that sit inside an open transaction, doing nothing."""
+    with engine.connect() as connection:
+        return connection.execute(
+            text(
+                "SELECT count(*) FROM pg_stat_activity "
+                "WHERE datname = current_database() AND state LIKE 'idle in transaction%'"
+            )
+        ).scalar()
 
 
 def test_the_whole_flow_over_http_in_postgresql(academy):
@@ -86,7 +97,7 @@ def test_hebrew_notes_round_trip(academy):
         assert repos.talks.list_by_trainee(MAYA.trainee_id)[0].id == talk.id
 
 
-# --- the counselor's decisions, at the same moment (as for meetings) -----------------------------------
+# --- the counselor's decisions, at the same moment -----------------------------------------------------
 
 
 def _summarized(engine) -> list[int]:

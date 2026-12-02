@@ -2,7 +2,7 @@
 
 Code asks for a TASK, never for a model:
 
-    client = router.client_for(AITask.EXTRACT_MEETING)
+    client = router.client_for(AITask.SUMMARIZE_TALK)
 
 and the routing table below decides which model serves it. One table means one place to
 read the whole picture, and one place where privacy is enforced.
@@ -42,7 +42,6 @@ class AITask(StrEnum):
 
     CONNECTION_CHECK = "connection_check"
     STRUCTURED_CHECK = "structured_check"
-    EXTRACT_MEETING = "extract_meeting"  # task 6: summary + proposed tasks from a staff meeting
     SUMMARIZE_TALK = "summarize_talk"  # task 7: personal talk summary + proposed notes
     SYNTHETIC_DATA = "synthetic_data"  # stage 4: invented transcripts and cases for evaluation
     ANSWER_FROM_LIBRARY = "answer_from_library"  # stage 4: a staff question, answered from the library
@@ -85,7 +84,6 @@ ROUTES: Mapping[AITask, Route] = MappingProxyType(
     {
         AITask.CONNECTION_CHECK: Route("claude-haiku", Sensitivity.PUBLIC, max_tokens=200),
         AITask.STRUCTURED_CHECK: Route("claude-haiku", Sensitivity.PUBLIC, max_tokens=500),
-        AITask.EXTRACT_MEETING: Route("claude-haiku", Sensitivity.ANONYMIZED, max_tokens=4000),
         AITask.SUMMARIZE_TALK: Route("claude-haiku", Sensitivity.ANONYMIZED, max_tokens=4000),
         AITask.SYNTHETIC_DATA: Route("claude-sonnet", Sensitivity.PUBLIC, max_tokens=8000),
         # The library is not personal, but a question may name a trainee: it is anonymized first.

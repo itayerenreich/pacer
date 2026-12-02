@@ -1,7 +1,7 @@
 """Structured output: the model returns DATA that matches a Pydantic model, not free text.
 
-    result = complete_structured(client, prompt, transcript, MeetingExtraction)
-    result.value          # a validated MeetingExtraction object
+    result = complete_structured(client, prompt, message, TalkExtraction)
+    result.value          # a validated TalkExtraction object
     result.attempts       # 1, or 2 if the first answer had to be corrected
     result.cost_usd       # all attempts together
 
@@ -14,8 +14,8 @@ How a call goes:
 3. If validation fails, ONE more attempt: the model gets the exact errors and corrects itself.
 4. Two failures, or an answer cut off at max_tokens: StructuredOutputError. Never a guess.
 
-This validates SHAPE (fields, types, lengths). Whether the CONTENT is true (does this staff
-member exist, did they attend the meeting?) is checked against the database by the pipeline.
+This validates SHAPE (fields, types, lengths). Whether the CONTENT is true (is this one of
+the trainee's goals, and is it still open?) is checked against the database by the pipeline.
 """
 
 import json

@@ -1,7 +1,7 @@
 """Personal talks between a counselor and a trainee, what the AI proposes from them, and the
 approved notes that become the trainee's long-term memory.
 
-The same idea as staff meetings: the AI proposes, a person decides.
+One idea: the AI proposes, a person decides.
 
     PersonalTalk:   recorded -> summarized -> reviewed
     TalkProposal:   proposed -> approved | rejected       (the counselor may edit first)

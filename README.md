@@ -6,17 +6,17 @@
 quality are enforced in code and measured, not promised in a prompt.**
 
 Counselors and a manager track trainees, the goals they set together, attendance, tasks and personal talks.
-On top of that data sit AI features: staff meetings become proposed tasks, talk notes become proposed goal
+On top of that data sit AI features: a counselor's talk notes become proposed goal
 updates, a **coach** gives practical advice about a specific trainee, and an **agent** answers any staff
 question by deciding for itself what to look up. A web interface in Hebrew, right to left, puts it all in
 one place.
 
 | | |
 |---|---|
-| **Backend** | Python 3.12, FastAPI, PostgreSQL 17 + pgvector, SQLAlchemy 2, Alembic, 55 endpoints |
+| **Backend** | Python 3.12, FastAPI, PostgreSQL 17 + pgvector, SQLAlchemy 2, Alembic, 48 endpoints |
 | **AI** | Claude (Haiku, Sonnet) through LiteLLM, local embeddings with Ollama, RAG, a tool-using agent |
 | **Frontend** | React 18 + TypeScript + Vite, five screens, Hebrew right to left, dark mode, phone layout |
-| **Quality** | about 945 tests (in-memory fakes and real PostgreSQL), ruff, mypy, CI on every pull request |
+| **Quality** | about 850 tests (in-memory fakes and real PostgreSQL), ruff, mypy, CI on every pull request |
 | **Measured** | six versioned evaluation sets, an LLM judge, a commercial vs open model comparison |
 
 > **Status:** built and tested through stage 6 (see [Status](#status)). Before real users it needs real
@@ -67,16 +67,16 @@ parts I put the most into:
    what those runs showed decided each change. Every model call uses a versioned system prompt
    (`prompts/<name>/vN.md`), and a used version is never edited. Each new version answers something a
    real run showed: `library_answer` v1 to v3 (one "insufficient" flag became three coverage levels,
-   then coverage follows what the answer cites), `meeting_extract` v1 to v3 (a task for a counselor who
-   was absent, a name that is also an ordinary word), `agent` v1 to v2 (Hebrew only, never mention
-   tokens or tools). Eleven prompts, each change checked against a versioned evaluation set.
+   then coverage follows what the answer cites), `talk_summary` v1 to v2 (a name that is also an
+   ordinary word), `agent` v1 to v2 (Hebrew only, never mention
+   tokens or tools). Ten prompts, each change checked against a versioned evaluation set.
 5. **The API.** What mattered to me in the API is who may see what. I set the rules: the manager sees
    everything, a counselor sees only the trainees of their own groups, and among counselors only the
    trainee's primary counselor edits goals. The rules live in the services, so the API stays thin and
    every entry point obeys the same ones. I also decided that someone who may not see a record gets
    404, as if it did not exist, so nobody can learn who is in the academy by trying ids. The mechanics
-   were built together with Claude, and my rule was that I must be able to explain every file: 55 REST
-   endpoints in FastAPI, in 11 routers; dependency injection gives each request one unit of work,
+   were built together with Claude, and my rule was that I must be able to explain every file: 48 REST
+   endpoints in FastAPI, in 10 routers; dependency injection gives each request one unit of work,
    which commits before the response is sent; domain and service errors map to 401/403/404/409/422,
    and AI errors to 502/503. Every endpoint is documented at `/docs`.
 
@@ -114,7 +114,7 @@ keep going deeper into the parts I have not specialized in yet.
 | For | What |
 |---|---|
 | **Counselors** | Their trainees' goals and progress, approved notes on what worked and what did not, attendance per session, tasks with deadlines, and an assistant to ask anything ("how do I help Nadav take part in the group talks?") |
-| **The manager** | Everything above for the whole academy, plus approvals (opening a personal file, sending a trainee home), the weekly schedule, staff meetings turned into tasks, and an overview of attendance by group |
+| **The manager** | Everything above for the whole academy, plus approvals (opening a personal file, sending a trainee home), the weekly schedule, and an overview of attendance by group |
 | **Both** | A fixed procedure the moment a question suggests an exceptional incident (self-harm, violence, abuse): no AI advice, people and phone numbers instead |
 
 The AI sits **above** the data, never instead of it: it proposes, and a person approves every item before
@@ -148,7 +148,7 @@ flowchart TB
     api["api/ · FastAPI<br/>routes, request schemas, who is asking, errors → HTTP"]
     api --> services
     api --> ai
-    ai["ai/ · the agent and its tools, the coach, the safety gate,<br/>RAG answers, meeting and talk pipelines,<br/>anonymization, model routing, structured output"]
+    ai["ai/ · the agent and its tools, the coach, the safety gate,<br/>RAG answers, the talk pipeline,<br/>anonymization, model routing, structured output"]
     ai --> services
     ai -->|anonymized text only| claude[("Claude<br/>Anthropic API")]
     ai -->|local: never leaves the machine| ollama[("Ollama<br/>bge-m3 embeddings")]
@@ -205,7 +205,7 @@ What each one is, why it is here, and where to find it.
 | **pgvector** | A PostgreSQL extension for vector search | The library's embeddings live next to the rest of the data, in the same transactions: no second database to keep in sync (chosen over ChromaDB) |
 | **SQLAlchemy 2** | The ORM and SQL toolkit | Typed table classes (`Mapped[...]`), and SQL that stays readable; `INSERT ... ON CONFLICT` for attendance. `repositories/` |
 | **psycopg 3** | The PostgreSQL driver | The modern driver SQLAlchemy talks through |
-| **Alembic** | Database migrations | Every schema change is a reviewed, versioned migration (10 so far); the integration tests run them too. `migrations/` |
+| **Alembic** | Database migrations | Every schema change is a reviewed, versioned migration (11 so far); the integration tests run them too. `migrations/` |
 | **python-docx, pypdf** | Reading Word and PDF files | Importing the academy's library texts. `library/` |
 
 ### AI
@@ -242,12 +242,11 @@ What each one is, why it is here, and where to find it.
 
 ## The AI features, and how each is checked
 
-### Staff meetings and personal talks
-The text of a meeting becomes a summary and proposed tasks for named staff; a counselor's notes from a
-talk become goal-progress proposals and notes worth remembering. Names are anonymized and health sentences
-removed before Claude sees anything. The answer is validated in code against the database (is the owner a
-staff member who was there? is it this trainee's goal?), and the manager or counselor approves each item.
-(`ai/meeting_pipeline.py`, `ai/talk_pipeline.py`)
+### Personal talks
+A counselor's notes from a talk become a summary, goal-progress proposals and notes worth remembering.
+Names are anonymized and health sentences removed before Claude sees anything. The answer is validated in
+code against the database (is it this trainee's goal? is it still open?), and the counselor approves each
+item. (`ai/talk_pipeline.py`)
 
 ### The knowledge library (RAG)
 Staff ask a question and get an answer **only from the academy's library**, every claim citing its passage.
@@ -286,7 +285,7 @@ meeting his goals?", it looks up his attendance and his record, and asks the coa
 ### Schedule, attendance and tasks
 A weekly template and the weeks made from it (two tables, so changing a week never rewrites the template);
 attendance per session as present, absent or excused, with rate = present / (present + absent); and tasks
-from meetings or written by hand, with deadlines and an optional trainee. There is no free-text "reason"
+written by hand, with deadlines and an optional trainee. There is no free-text "reason"
 field anywhere: "he was at the doctor" is health data.
 
 ## Measured results
@@ -397,11 +396,11 @@ cd web && npm run build              # the interface: type check and build
 
 ```
 src/pacer/
-  domain/         Pydantic models and their rules: trainees, goals, approvals, meetings, tasks, schedule
+  domain/         Pydantic models and their rules: trainees, goals, approvals, talks, tasks, schedule
   repositories/   SQLAlchemy tables, repositories, the unit of work
   services/       business rules and permissions (visibility.py: the 404 rule)
   ai/             llm_client, routing, anonymization, sensitive, safety, risk_screen, structured,
-                  library, answer, coach, tools, agent, meeting_pipeline, talk_pipeline
+                  library, answer, coach, tools, agent, talk_pipeline
   prompts/        versioned system prompts, one folder per task
   api/            the FastAPI app, routers, schemas, dependencies, errors; web.py also serves the interface
   library/        importing and chunking the library's texts
@@ -420,7 +419,7 @@ tests/            pytest: fakes, unit, API and integration tests
 |---|---|---|
 | 1. Data layer | domain models, PostgreSQL, migrations, repositories | done |
 | 2. Logic and API | services, roles, approvals, REST API, demo data, CI | done |
-| 3. AI core | LLM client, model routing, anonymization, the meeting and talk pipelines | done |
+| 3. AI core | LLM client, model routing, anonymization, the talk pipeline | done |
 | 4. Knowledge and quality | a curated library, RAG with citations, evaluation sets, open vs commercial models | done |
 | 5. Counselor coach | a two-layer safety gate, the trainee's approved record, advice grounded where it can be | done |
 | 6. Assistant and UI | a tool-using agent, the staff interface, schedule, attendance and tasks, Docker | built; measuring the agent next |

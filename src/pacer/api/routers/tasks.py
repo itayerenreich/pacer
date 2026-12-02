@@ -50,7 +50,7 @@ def change_task(task_id: int, body: TaskChange, actor: Actor, service: TaskServi
 @router.delete(
     "/tasks/{task_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete a task written by hand (whoever wrote it, or the manager). A meeting's task: mark it done",
+    summary="Delete a task (whoever wrote it, or the manager)",
 )
 def delete_task(task_id: int, actor: Actor, service: TaskServiceDep) -> Response:
     service.delete(actor, task_id)

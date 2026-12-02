@@ -1,4 +1,4 @@
-"""Business logic: goal progress, permissions, approvals, meetings and tasks, talks and notes.
+"""Business logic: goal progress, permissions, approvals, tasks, talks and notes.
 
 May import from: domain, repositories.
 
@@ -19,7 +19,6 @@ from .approvals import ApprovalService
 from .coach_context import CoachContextService, GoalContext, TraineeContext
 from .errors import NotFoundError, PermissionDeniedError, RuleViolationError, ServiceError
 from .goals import GoalService
-from .meetings import MeetingService, ProposalEdits, TaskDraft
 from .schedule import AttendanceService, AttendanceSummary, Mark, ScheduleService, SheetRow
 from .talks import TalkDraft, TalkProposalEdits, TalkService
 from .tasks import TaskService
@@ -35,16 +34,13 @@ __all__ = [
     "CoachContextService",
     "GoalContext",
     "GoalService",
-    "MeetingService",
     "NotFoundError",
     "PermissionDeniedError",
-    "ProposalEdits",
     "RuleViolationError",
     "ServiceError",
     "TalkDraft",
     "TalkProposalEdits",
     "TalkService",
-    "TaskDraft",
     "TaskService",
     "TraineeContext",
     "TraineeService",

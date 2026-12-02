@@ -366,6 +366,18 @@ def test_a_task_that_cannot_be_written(client, world, who, body, status):
     assert world.tasks.rows == {}
 
 
+def test_tasks_mine_and_complete(client, world):
+    body = {"description": "לתאם הסעה לטיול", "owner_id": world.omer.id}
+    task_id = client.post("/tasks", json=body, headers=as_(world.manager)).json()["id"]
+
+    assert [t["id"] for t in client.get("/tasks/mine", headers=as_(world.omer)).json()] == [task_id]
+    assert client.get("/tasks/mine", headers=as_(world.noa)).json() == []
+    assert client.post(f"/tasks/{task_id}/complete", headers=as_(world.noa)).status_code == 404  # not hers
+    assert client.post(f"/tasks/{task_id}/complete", headers=as_(world.omer)).json()["status"] == "done"
+    assert client.get("/tasks", headers=as_(world.omer)).status_code == 403
+    assert len(client.get("/tasks", headers=as_(world.manager)).json()) == 1
+
+
 def test_staff_are_listed_for_any_staff_member(client, world):
     names = [s["full_name"] for s in client.get("/staff", headers=as_(world.noa)).json()]
     assert "Dana Katz" in names and client.get("/staff").status_code == 401

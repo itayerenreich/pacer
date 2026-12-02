@@ -24,7 +24,9 @@ class PersonalTalkRepository:
         return None if row is None else PersonalTalk.model_validate(row, from_attributes=True)
 
     def lock(self, talk_id: int) -> PersonalTalk | None:
-        """SELECT ... FOR UPDATE (see MeetingRepository.lock)."""
+        """SELECT ... FOR UPDATE: a second transaction that locks the same talk waits here until
+        the first one commits, and then reads the talk as the first one left it. This is what
+        makes "check the status, then write" safe when two requests work on the same talk."""
         row = self._session.scalars(
             select(PersonalTalkRow)
             .where(PersonalTalkRow.id == talk_id)
