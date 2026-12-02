@@ -13,7 +13,7 @@ one place.
 
 | | |
 |---|---|
-| **Backend** | Python 3.12, FastAPI, PostgreSQL 17 + pgvector, SQLAlchemy 2, Alembic, 55 endpoints |
+| **Backend** | Python 3.12, FastAPI, PostgreSQL 17 + pgvector, SQLAlchemy 2, Alembic, 48 endpoints |
 | **AI** | Claude (Haiku, Sonnet) through LiteLLM, local embeddings with Ollama, RAG, a tool-using agent |
 | **Frontend** | React 18 + TypeScript + Vite, five screens, Hebrew right to left, dark mode, phone layout |
 | **Quality** | about 850 tests (in-memory fakes and real PostgreSQL), ruff, mypy, CI on every pull request |
@@ -67,16 +67,16 @@ parts I put the most into:
    what those runs showed decided each change. Every model call uses a versioned system prompt
    (`prompts/<name>/vN.md`), and a used version is never edited. Each new version answers something a
    real run showed: `library_answer` v1 to v3 (one "insufficient" flag became three coverage levels,
-   then coverage follows what the answer cites), `meeting_extract` v1 to v3 (a task for a counselor who
-   was absent, a name that is also an ordinary word), `agent` v1 to v2 (Hebrew only, never mention
-   tokens or tools). Eleven prompts, each change checked against a versioned evaluation set.
+   then coverage follows what the answer cites), `talk_summary` v1 to v2 (a name that is also an
+   ordinary word), `agent` v1 to v2 (Hebrew only, never mention
+   tokens or tools). Ten prompts, each change checked against a versioned evaluation set.
 5. **The API.** What mattered to me in the API is who may see what. I set the rules: the manager sees
    everything, a counselor sees only the trainees of their own groups, and among counselors only the
    trainee's primary counselor edits goals. The rules live in the services, so the API stays thin and
    every entry point obeys the same ones. I also decided that someone who may not see a record gets
    404, as if it did not exist, so nobody can learn who is in the academy by trying ids. The mechanics
-   were built together with Claude, and my rule was that I must be able to explain every file: 55 REST
-   endpoints in FastAPI, in 11 routers; dependency injection gives each request one unit of work,
+   were built together with Claude, and my rule was that I must be able to explain every file: 48 REST
+   endpoints in FastAPI, in 10 routers; dependency injection gives each request one unit of work,
    which commits before the response is sent; domain and service errors map to 401/403/404/409/422,
    and AI errors to 502/503. Every endpoint is documented at `/docs`.
 
